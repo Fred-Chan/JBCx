@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 JBC X 挑战赛计分表</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        .lang-switch {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+        .lang-switch button {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.5);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .lang-switch button:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: white;
+        }
+        .team-info {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .team-info input {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            width: 200px;
+        }
+        .critical-notes {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 8px;
+        }
+        .critical-notes h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        .critical-notes ul {
+            margin-left: 20px;
+            color: #856404;
+        }
+        .critical-notes li {
+            margin-bottom: 8px;
+        }
+        .mission {
+            margin: 15px 20px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .mission-header {
+            padding: 15px 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .mission-header .badge {
+            background: rgba(255,255,255,0.3);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8em;
+        }
+        .m01 .mission-header { background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%); }
+        .m02 .mission-header { background: linear-gradient(135deg, #e67e22 0%, #d35400 100%); }
+        .m03 .mission-header { background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); }
+        .m04 .mission-header { background: linear-gradient(135deg, #1abc9c 0%, #16a085 100%); }
+        .m05 .mission-header { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); }
+        .precision .mission-header { background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); }
+
+        .mission-body {
+            background: #f8f9fa;
+            padding: 20px;
+        }
+        .mission-desc {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .score-row:last-child {
+            margin-bottom: 0;
+        }
+        .score-label {
+            flex: 1;
+        }
+        .score-label h4 {
+            color: #333;
+            margin-bottom: 4px;
+        }
+        .score-label p {
+            color: #888;
+            font-size: 0.85em;
+        }
+        .score-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .score-control button {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .score-control .minus {
+            background: #e74c3c;
+            color: white;
+        }
+        .score-control .plus {
+            background: #27ae60;
+            color: white;
+        }
+        .score-control button:hover {
+            transform: scale(1.1);
+        }
+        .score-control button:active {
+            transform: scale(0.95);
+        }
+        .score-control .count {
+            font-size: 1.5em;
+            font-weight: bold;
+            width: 50px;
+            text-align: center;
+            color: #333;
+        }
+        .score-control .points {
+            background: #3498db;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            min-width: 80px;
+            text-align: center;
+        }
+        .checkbox-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .checkbox-row input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+        .precision-tokens {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .token-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            background: white;
+        }
+        .token-option:hover {
+            background: #e8e8e8;
+        }
+        .token-option.selected {
+            background: #9b59b6;
+            color: white;
+        }
+        .token-option input {
+            display: none;
+        }
+        .token-option .token-num {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        .token-option .token-pts {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        .total-section {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            margin: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .total-section h2 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+        .total-score {
+            font-size: 4em;
+            font-weight: bold;
+            color: #f1c40f;
+        }
+        .score-breakdown {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .breakdown-item {
+            background: rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            padding: 20px;
+            flex-wrap: wrap;
+        }
+        .actions button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-reset {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-print {
+            background: #3498db;
+            color: white;
+        }
+        .actions button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+            }
+            .actions, .lang-switch {
+                display: none;
+            }
+            .score-control button {
+                display: none;
+            }
+        }
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+            .lang-switch {
+                position: static;
+                margin-bottom: 15px;
+            }
+            .score-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .score-label {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="lang-switch">
+                <button onclick="toggleLanguage()" id="langBtn">EN</button>
+            </div>
+            <h1 data-i18n="title">BOTBALL 挑战赛计分表</h1>
+            <p>2026 JBC X Challenge</p>
+            <div class="team-info">
+                <input type="text" id="teamName" data-i18n-placeholder="teamName" placeholder="队伍名称">
+                <input type="text" id="roundNum" data-i18n-placeholder="roundNum" placeholder="比赛轮次">
+            </div>
+        </div>
+
+        <div class="critical-notes">
+            <h3 data-i18n="criticalTitle">⚠️ 赛前注意事项与关键规则</h3>
+            <ul>
+                <li><strong data-i18n="launchAreaLabel">出发区：</strong><span data-i18n="launchAreaDesc">指场地左下角的"下层启动盒"。比赛开始前，机器人及所有装备必须完全容纳在此区域内，高度限制为 12 英寸 (30.5 cm)。</span></li>
+                <li><strong data-i18n="safeTouchLabel">安全触碰：</strong><span data-i18n="safeTouchDesc">只要机器人的"任何一部分"位于出发区内，选手即可用手触碰、维修或重置机器人，不会被扣除惩罚砝码。</span></li>
+                <li><strong data-i18n="penaltyTouchLabel">违规触碰：</strong><span data-i18n="penaltyTouchDesc">只有当机器人"完全离开"出发区时，选手用手触碰机器人，裁判才会扣除 1 个惩罚砝码。</span></li>
+                <li><strong data-i18n="blackTapeLabel">黑色胶带：</strong><span data-i18n="blackTapeDesc">除非任务另有说明，否则放在黑色胶带上的物品不计分。</span></li>
+            </ul>
+        </div>
+
+        <!-- M01 篮子与绒球 -->
+        <div class="mission m01">
+            <div class="mission-header">
+                <span class="badge">M01</span>
+                <span data-i18n="m01Title">篮子与绒球 (Baskets & Poms)</span>
+            </div>
+            <div class="mission-body">
+                <div class="mission-desc">
+                    <strong data-i18n="propsLabel">道具：</strong><span data-i18n="m01Props">场地上的有色篮子和各色绒球（只有橙色/蓝色）</span><br>
+                    <strong data-i18n="conditionLabel">条件：</strong><span data-i18n="m01Condition">绒球必须进入篮子的内部空间（即绒球投影接触到篮内）</span>
+                </div>
+                <div class="score-row">
+                    <div class="score-label">
+                        <h4 data-i18n="m01CorrectTitle">颜色正确</h4>
+                        <p data-i18n="m01CorrectDesc">绒球颜色与篮子颜色完全相同（例：蓝色球在蓝色篮子内）</p>
+                    </div>
+                    <div class="score-control">
+                        <button class="minus" onclick="updateCount('m01correct', -1)">−</button>
+                        <span class="count" id="m01correct">0</span>
+                        <button class="plus" onclick="updateCount('m01correct', 1)">+</button>
+                        <span class="points" id="m01correct-pts">×10 = 0</span>
+                    </div>
+                </div>
+                <div class="score-row">
+                    <div class="score-label">
+                        <h4 data-i18n="m01IncorrectTitle">颜色错误</h4>
+                        <p data-i18n="m01IncorrectDesc">绒球颜色与篮子颜色不同（例：蓝色球在红色篮子内）</p>
+                    </div>
+                    <div class="score-control">
+                        <button class="minus" onclick="updateCount('m01incorrect', -1)">−</button>
+                        <span class="count" id="m01incorrect">0</span>
+                        <button class="plus" onclick="updateCount('m01incorrect', 1)">+</button>
+                        <span class="points" id="m01incorrect-pts">×5 = 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- M02 交通锥 -->
+        <div class="mission m02">
+            <div class="mission-header">
+                <span class="badge">M02</span>
+                <span data-i18n="m02Title">交通锥 (Traffic Cones)</span>
+            </div>
+            <div class="mission-body">
+                <div class="mission-desc">
+                    <strong data-i18n="propsLabel">道具：</strong><span data-i18n="m02Props">橙色的交通锥</span><br>
+                    <strong data-i18n="conditionLabel">条件：</strong><span data-i18n="m02Condition">交通锥必须直立或倒下接触"出发区"的地面</span>
+                </div>
+                <div class="score-row">
+                    <div class="score-label">
+                        <h4 data-i18n="m02ConeTitle">交通锥归位</h4>
+                        <p data-i18n="m02ConeDesc">必须在下层启动区内</p>
+                    </div>
+                    <div class="score-control">
+                        <button class="minus" onclick="updateCount('m02cones', -1)">−</button>
+                        <span class="count" id="m02cones">0</span>
+                        <button class="plus" onclick="updateCount('m02cones', 1)">+</button>
+                        <span class="points" id="m02cones-pts">×50 = 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- M03 圆筒 -->
+        <div class="mission m03">
+            <div class="mission-header">
+                <span class="badge">M03</span>
+                <span data-i18n="m03Title">圆筒 (Cylinders)</span>
+            </div>
+            <div class="mission-body">
+                <div class="mission-desc">
+                    <strong data-i18n="propsLabel">道具：</strong><span data-i18n="m03Props">PVC 材质的圆筒和垂直的存储柱</span><br>
+                    <strong data-i18n="conditionLabel">条件：</strong><span data-i18n="m03Condition">存储柱必须穿过圆筒的内部空间（即圆筒被套在柱子上）</span>
+                </div>
+                <div class="score-row">
+                    <div class="score-label">
+                        <h4 data-i18n="m03CylinderTitle">圆筒归位</h4>
+                        <p data-i18n="m03CylinderDesc">存储柱穿过圆筒体积</p>
+                    </div>
+                    <div class="score-control">
+                        <button class="minus" onclick="updateCount('m03cylinders', -1)">−</button>
+                        <span class="count" id="m03cylinders">0</span>
+                        <button class="plus" onclick="updateCount('m03cylinders', 1)">+</button>
+                        <span class="points" id="m03cylinders-pts">×100 = 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- M04 装卸区方块 -->
+        <div class="mission m04">
+            <div class="mission-header">
+                <span class="badge">M04</span>
+                <span data-i18n="m04Title">装卸区方块 (Loading Dock Blocks)</span>
+            </div>
+            <div class="mission-body">
+                <div class="mission-desc">
+                    <strong data-i18n="propsLabel">道具：</strong><span data-i18n="m04Props">彩色的方块和木质托盘</span><br>
+                    <strong data-i18n="conditionLabel">条件：</strong><span data-i18n="m04Condition">方块必须位于托盘上，且该托盘必须接触"装卸区平台"</span><br>
+                    <strong data-i18n="locationLabel">位置说明：</strong><span data-i18n="m04Location">分为"内部装卸区"（靠近斜坡）与"外部装卸区"（左上角），两者的颜色是否重叠分开计算</span>
+                </div>
+                <div class="score-row">
+                    <div class="score-label">
+                        <h4 data-i18n="m04SortedTitle">已分类方块</h4>
+                        <p data-i18n="m04SortedDesc">托盘上所有方块颜色相同（例：托盘上只有绿色方块）</p>
+                    </div>
+                    <div class="score-control">
+                        <button class="minus" onclick="updateCount('m04sorted', -1)">−</button>
+                        <span class="count" id="m04sorted">0</span>
+                        <button class="plus" onclick="updateCount('m04sorted', 1)">+</button>
+                        <span class="points" id="m04sorted-pts">×45 = 0</span>
+                    </div>
+                </div>
+                <div class="score-row">
+                    <div class="score-label">
+                        <h4 data-i18n="m04UnsortedTitle">未分类方块</h4>
+                        <p data-i18n="m04UnsortedDesc">混合颜色或单一</p>
+                    </div>
+                    <div class="score-control">
+                        <button class="minus" onclick="updateCount('m04unsorted', -1)">−</button>
+                        <span class="count" id="m04unsorted">0</span>
+                        <button class="plus" onclick="updateCount('m04unsorted', 1)">+</button>
+                        <span class="points" id="m04unsorted-pts">×15 = 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- M05 BOTGUY -->
+        <div class="mission m05">
+            <div class="mission-header">
+                <span class="badge">M05</span>
+                <span>BOTGUY</span>
+            </div>
+            <div class="mission-body">
+                <div class="mission-desc">
+                    <strong data-i18n="propsLabel">道具：</strong><span data-i18n="m05Props">BOTGUY 公仔</span><br>
+                    <strong data-i18n="conditionLabel">条件：</strong><span data-i18n="m05Condition">BOTGUY 必须接触出发区的地面</span>
+                </div>
+                <div class="checkbox-row">
+                    <div class="score-label">
+                        <h4 data-i18n="m05HomeTitle">BOTGUY 归位</h4>
+                        <p data-i18n="m05HomeDesc">位于下层启动区内</p>
+                    </div>
+                    <div class="score-control">
+                        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                            <input type="checkbox" id="m05botguy" onchange="updateTotal()">
+                            <span class="points" id="m05botguy-pts" data-i18n="m05Points">200 分</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 惩罚砝码 -->
+        <div class="mission precision">
+            <div class="mission-header">
+                <span class="badge" data-i18n="penaltyBadge">惩罚</span>
+                <span data-i18n="precisionTitle">惩罚砝码 (Precision Tokens)</span>
+            </div>
+            <div class="mission-body">
+                <div class="mission-desc">
+                    <strong data-i18n="ruleLabel">规则：</strong><span data-i18n="precisionRule">开局 6 个。若机器人完全离开出发区后被手触碰，收走 1 个砝码。</span><br>
+                    <span data-i18n="precisionSelect">请选择剩余的砝码数量：</span>
+                </div>
+                <div class="precision-tokens">
+                    <label class="token-option selected">
+                        <input type="radio" name="tokens" value="6" checked onchange="updateTotal()">
+                        <span class="token-num">6</span>
+                        <span class="token-pts" data-i18n="pts50">50分</span>
+                    </label>
+                    <label class="token-option">
+                        <input type="radio" name="tokens" value="5" onchange="updateTotal()">
+                        <span class="token-num">5</span>
+                        <span class="token-pts" data-i18n="pts50">50分</span>
+                    </label>
+                    <label class="token-option">
+                        <input type="radio" name="tokens" value="4" onchange="updateTotal()">
+                        <span class="token-num">4</span>
+                        <span class="token-pts" data-i18n="pts35">35分</span>
+                    </label>
+                    <label class="token-option">
+                        <input type="radio" name="tokens" value="3" onchange="updateTotal()">
+                        <span class="token-num">3</span>
+                        <span class="token-pts" data-i18n="pts25">25分</span>
+                    </label>
+                    <label class="token-option">
+                        <input type="radio" name="tokens" value="2" onchange="updateTotal()">
+                        <span class="token-num">2</span>
+                        <span class="token-pts" data-i18n="pts15">15分</span>
+                    </label>
+                    <label class="token-option">
+                        <input type="radio" name="tokens" value="1" onchange="updateTotal()">
+                        <span class="token-num">1</span>
+                        <span class="token-pts" data-i18n="pts10">10分</span>
+                    </label>
+                    <label class="token-option">
+                        <input type="radio" name="tokens" value="0" onchange="updateTotal()">
+                        <span class="token-num">0</span>
+                        <span class="token-pts" data-i18n="pts0">0分</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 总分 -->
+        <div class="total-section">
+            <h2 data-i18n="totalTitle">基础总分 (Total Base Points)</h2>
+            <div class="total-score" id="totalScore">50</div>
+            <div class="score-breakdown">
+                <div class="breakdown-item">
+                    <small data-i18n="missionScoreLabel">任务分</small><br>
+                    <strong id="missionScore">0</strong>
+                </div>
+                <div class="breakdown-item">
+                    <small data-i18n="tokenScoreLabel">砝码分</small><br>
+                    <strong id="tokenScore">50</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn-reset" onclick="resetAll()" data-i18n="resetBtn">重置计分</button>
+            <button class="btn-print" onclick="window.print()" data-i18n="printBtn">打印计分表</button>
+        </div>
+    </div>
+
+    <script>
+        // 多语言文本
+        const translations = {
+            zh: {
+                title: 'BOTBALL 挑战赛计分表',
+                teamName: '队伍名称',
+                roundNum: '比赛轮次',
+                criticalTitle: '⚠️ 赛前注意事项与关键规则',
+                launchAreaLabel: '出发区：',
+                launchAreaDesc: '指场地左下角的"下层启动盒"。比赛开始前，机器人及所有装备必须完全容纳在此区域内，高度限制为 12 英寸 (30.5 cm)。',
+                safeTouchLabel: '安全触碰：',
+                safeTouchDesc: '只要机器人的"任何一部分"位于出发区内，选手即可用手触碰、维修或重置机器人，不会被扣除惩罚砝码。',
+                penaltyTouchLabel: '违规触碰：',
+                penaltyTouchDesc: '只有当机器人"完全离开"出发区时，选手用手触碰机器人，裁判才会扣除 1 个惩罚砝码。',
+                blackTapeLabel: '黑色胶带：',
+                blackTapeDesc: '除非任务另有说明，否则放在黑色胶带上的物品不计分。',
+                propsLabel: '道具：',
+                conditionLabel: '条件：',
+                locationLabel: '位置说明：',
+                ruleLabel: '规则：',
+                m01Title: '篮子与绒球 (Baskets & Poms)',
+                m01Props: '场地上的有色篮子和各色绒球（只有橙色/蓝色）',
+                m01Condition: '绒球必须进入篮子的内部空间（即绒球投影接触到篮内）',
+                m01CorrectTitle: '颜色正确',
+                m01CorrectDesc: '绒球颜色与篮子颜色完全相同（例：蓝色球在蓝色篮子内）',
+                m01IncorrectTitle: '颜色错误',
+                m01IncorrectDesc: '绒球颜色与篮子颜色不同（例：蓝色球在红色篮子内）',
+                m02Title: '交通锥 (Traffic Cones)',
+                m02Props: '橙色的交通锥',
+                m02Condition: '交通锥必须直立或倒下接触"出发区"的地面',
+                m02ConeTitle: '交通锥归位',
+                m02ConeDesc: '必须在下层启动区内',
+                m03Title: '圆筒 (Cylinders)',
+                m03Props: 'PVC 材质的圆筒和垂直的存储柱',
+                m03Condition: '存储柱必须穿过圆筒的内部空间（即圆筒被套在柱子上）',
+                m03CylinderTitle: '圆筒归位',
+                m03CylinderDesc: '存储柱穿过圆筒体积',
+                m04Title: '装卸区方块 (Loading Dock Blocks)',
+                m04Props: '彩色的方块和木质托盘',
+                m04Condition: '方块必须位于托盘上，且该托盘必须接触"装卸区平台"',
+                m04Location: '分为"内部装卸区"（靠近斜坡）与"外部装卸区"（左上角），两者的颜色是否重叠分开计算',
+                m04SortedTitle: '已分类方块',
+                m04SortedDesc: '托盘上所有方块颜色相同（例：托盘上只有绿色方块）',
+                m04UnsortedTitle: '未分类方块',
+                m04UnsortedDesc: '混合颜色或单一',
+                m05Props: 'BOTGUY 公仔',
+                m05Condition: 'BOTGUY 必须接触出发区的地面',
+                m05HomeTitle: 'BOTGUY 归位',
+                m05HomeDesc: '位于下层启动区内',
+                m05Points: '200 分',
+                penaltyBadge: '惩罚',
+                precisionTitle: '惩罚砝码 (Precision Tokens)',
+                precisionRule: '开局 6 个。若机器人完全离开出发区后被手触碰，收走 1 个砝码。',
+                precisionSelect: '请选择剩余的砝码数量：',
+                pts50: '50分',
+                pts35: '35分',
+                pts25: '25分',
+                pts15: '15分',
+                pts10: '10分',
+                pts0: '0分',
+                totalTitle: '基础总分 (Total Base Points)',
+                missionScoreLabel: '任务分',
+                tokenScoreLabel: '砝码分',
+                resetBtn: '重置计分',
+                printBtn: '打印计分表',
+                resetConfirBtn: '重置计分',
+                printBtn: '打印计分表',
+                resetConfirm: '确定要重置所有计分吗？'
+            },
+            en: {
+                title: 'BOTBALL Challenge Scoresheet',
+                teamName: 'Team Name',
+                roundNum: 'Round',
+                criticalTitle: '⚠️ Critical Notes & Rules',
+                launchAreaLabel: 'Launch Area: ',
+                launchAreaDesc: 'The "Lower Start Box" in the bottom-left corner. Before the match, the robot and all equipment must fit completely within this area, with a height limit of 12 inches (30.5 cm).',
+                safeTouchLabel: 'Safe Touch: ',
+                safeTouchDesc: 'As long as "any part" of the robot is within the Launch Area, players can touch, repair, or reset the robot without penalty.',
+                penaltyTouchLabel: 'Penalty Touch: ',
+                penaltyTouchDesc: 'Only when the robot has "completely left" the Launch Area will the referee deduct 1 precision token if touched.',
+                blackTapeLabel: 'Black Tape: ',
+                blackTapeDesc: 'Unless otherwise specified, objects placed on black tape do not score.',
+                propsLabel: 'Props: ',
+                conditionLabel: 'Condition: ',
+                locationLabel: 'Location: ',
+                ruleLabel: 'Rule: ',
+                m01Title: 'Baskets & Poms',
+                m01Props: 'Colored baskets and poms on the field (orange/blue only)',
+                m01Condition: 'Poms must be inside the basket interior (pom projection touches inside)',
+                m01CorrectTitle: 'Correct Color',
+                m01CorrectDesc: 'Pom color matches basket exactly (e.g., blue pom in blue basket)',
+                m01IncorrectTitle: 'Incorrect Color',
+                m01IncorrectDesc: 'Pom color differs from basket (e.g., blue pom in red basket)',
+                m02Title: 'Traffic Cones',
+                m02Props: 'Orange traffic cones',
+                m02Condition: 'Cones must be upright or lying down touching the Launch Area floor',
+                m02ConeTitle: 'Cone in Launch Area',
+                m02ConeDesc: 'Must be in Lower Start Area',
+                m03Title: 'Cylinders',
+                m03Props: 'PVC cylinders and vertical storage posts',
+                m03Condition: 'Posts must pass through the cylinder interior (cylinder on post)',
+                m03CylinderTitle: 'Cylinders on Posts',
+                m03CylinderDesc: 'Post breaks cylinder volume',
+                m04Title: 'Loading Dock Blocks',
+                m04Props: 'Colored blocks and wooden pallets',
+                m04Condition: 'Blocks must be on pallets touching the "Loading Dock Platform"',
+                m04Location: 'Divided into "Inner Loading Dock" (near ramp) and "Outer Loading Dock" (top-left), scored separately',
+                m04SortedTitle: 'Sorted Blocks',
+                m04SortedDesc: 'All blocks on pallet match color (e.g., only green blocks)',
+                m04UnsortedTitle: 'Unsorted Blocks',
+                m04UnsortedDesc: 'Mixed colors or single',
+                m05Props: 'BOTGUY figurine',
+                m05Condition: 'BOTGUY must touch the Launch Area floor',
+                m05HomeTitle: 'BOTGUY Home',
+                m05HomeDesc: 'In Lower Start Area',
+                m05Points: '200 pts',
+                penaltyBadge: 'Penalty',
+                precisionTitle: 'Precision Tokens',
+                precisionRule: 'Start with 6. If robot is touched after completely leaving Launch Area, remove 1 token.',
+                precisionSelect: 'Select remaining tokens:',
+                pts50: '50 pts',
+                pts35: '35 pts',
+                pts25: '25 pts',
+                pts15: '15 pts',
+                pts10: '10 pts',
+                pts0: '0 pts',
+                totalTitle: 'Total Base Points',
+                missionScoreLabel: 'Mission',
+                tokenScoreLabel: 'Tokens',
+                resetBtn: 'Reset Score',
+                printBtn: 'Print Scoresheet',
+                resetConfirm: 'Are you sure you want to reset all scores?'
+            }
+        };
+
+        let currentLang = 'zh';
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'zh' ? 'en' : 'zh';
+            document.getElementById('langBtn').textContent = currentLang === 'zh' ? 'EN' : '中文';
+            document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+            applyTranslations();
+        }
+
+        function applyTranslations() {
+            const t = translations[currentLang];
+
+            // 更新所有带 data-i18n 属性的元素
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) {
+                    el.textContent = t[key];
+                }
+            });
+
+            // 更新 placeholder
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (t[key]) {
+                    el.placeholder = t[key];
+                }
+            });
+        }
+
+        // 计分配置
+        const scoreConfig = {
+            m01correct: { multiplier: 10, min: 0, max: 20 },
+            m01incorrect: { multiplier: 5, min: 0, max: 20 },
+            m02cones: { multiplier: 50, min: 0, max: 10 },
+            m03cylinders: { multiplier: 100, min: 0, max: 10 },
+            m04sorted: { multiplier: 45, min: 0, max: 20 },
+            m04unsorted: { multiplier: 15, min: 0, max: 20 }
+        };
+
+        // 砝码分数映射
+        const tokenScores = {
+            6: 50, 5: 50, 4: 35, 3: 25, 2: 15, 1: 10, 0: 0
+        };
+
+        // 当前计分数据
+        const counts = {
+            m01correct: 0,
+            m01incorrect: 0,
+            m02cones: 0,
+            m03cylinders: 0,
+            m04sorted: 0,
+            m04unsorted: 0
+        };
+
+        function updateCount(id, delta) {
+            const config = scoreConfig[id];
+            counts[id] = Math.max(config.min, Math.min(config.max, counts[id] + delta));
+            document.getElementById(id).textContent = counts[id];
+            const points = counts[id] * config.multiplier;
+            document.getElementById(id + '-pts').textContent = `×${config.multiplier} = ${points}`;
+            updateTotal();
+        }
+
+        function updateTotal() {
+            // 计算任务分
+            let missionScore = 0;
+            for (const [id, count] of Object.entries(counts)) {
+                missionScore += count * scoreConfig[id].multiplier;
+            }
+
+            // BOTGUY 分数
+            if (document.getElementById('m05botguy').checked) {
+                missionScore += 200;
+            }
+
+            // 砝码分数
+            const selectedToken = document.querySelector('input[name="tokens"]:checked');
+            const tokenValue = selectedToken ? parseInt(selectedToken.value) : 6;
+            const tokenScore = tokenScores[tokenValue];
+
+            // 更新砝码选项样式
+            document.querySelectorAll('.token-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if (opt.querySelector('input').checked) {
+                    opt.classList.add('selected');
+                }
+            });
+
+            // 更新显示
+            document.getElementById('missionScore').textContent = missionScore;
+            document.getElementById('tokenScore').textContent = tokenScore;
+            document.getElementById('totalScore').textContent = missionScore + tokenScore;
+        }
+
+        function resetAll() {
+            const confirmMsg = translations[currentLang].resetConfirm;
+            if (confirm(confirmMsg)) {
+                // 重置计数
+                for (const id in counts) {
+                    counts[id] = 0;
+                    document.getElementById(id).textContent = '0';
+                    document.getElementById(id + '-pts').textContent = `×${scoreConfig[id].multiplier} = 0`;
+                }
+
+                // 重置 BOTGUY
+                document.getElementById('m05botguy').checked = false;
+
+                // 重置砝码
+                document.querySelector('input[name="tokens"][value="6"]').checked = true;
+
+                // 重置队伍信息
+                document.getElementById('teamName').value = '';
+                document.getElementById('roundNum').value = '';
+
+                updateTotal();
+            }
+        }
+
+        // 初始化
+        updateTotal();
+    </script>
+</body>
+</html>
